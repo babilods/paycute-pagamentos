@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayCute | Pagamentos Seguros</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #764ba2;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .logo p {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .payment-methods {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .method {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .method.active {
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid #764ba2;
+        }
+
+        .method-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .method-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .payment-form {
+            display: none;
+        }
+
+        .payment-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.1);
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .pix-code {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .pix-qr {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            margin: 0 auto 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .pix-code-text {
+            font-family: monospace;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            word-break: break-all;
+            font-size: 12px;
+            border: 1px solid #e1e1e1;
+        }
+
+        .boleto-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .boleto-code {
+            font-family: monospace;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .card-icons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 25px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .security {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .security-icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-message i {
+            font-size: 50px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .copy-btn {
+            background: #764ba2;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .timer {
+            font-size: 14px;
+            color: #dc3545;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>💝 PayCute</h1>
+            <p>Escolha sua forma de pagamento</p>
+        </div>
+
+        <div class="payment-methods">
+            <div class="method active" data-method="pix">
+                <div class="method-icon">📱</div>
+                <div class="method-name">PIX</div>
+            </div>
+            <div class="method" data-method="credit">
+                <div class="method-icon">💳</div>
+                <div class="method-name">Cartão</div>
+            </div>
+            <div class="method" data-method="boleto">
+                <div class="method-icon">📄</div>
+                <div class="method-name">Boleto</div>
+            </div>
+        </div>
+
+        <!-- Formulário PIX -->
+        <div id="pixForm" class="payment-form active">
+            <div class="form-group">
+                <label for="amountPix">Valor do Pagamento</label>
+                <input type="text" id="amountPix" placeholder="R$ 0,00" value="R$ 150,00">
+            </div>
+
+            <div class="pix-code">
+                <div class="pix-qr">📱 QR CODE PIX</div>
+                <p>Escaneie o QR Code com seu app bancário</p>
+                <p>Ou copie o código PIX:</p>
+                <div class="pix-code-text">
+                    00020126580014br.gov.bcb.pix0136aae875e-8a2a-4e95-bc12-3456789abcde5204000053039865406150.005802BR5913LOJA PAYCUTE6008SAO PAULO6304A1B2
+                </div>
+                <button class="copy-btn" onclick="copyPixCode()">📋 Copiar Código</button>
+            </div>
+
+            <div class="timer">⏰ Válido por: <span id="pixTimer">29:59</span></div>
+
+            <button class="btn" onclick="simulatePayment('pix')">✅ Já efetuei o PIX</button>
+        </div>
+
+        <!-- Formulário Cartão -->
+        <div id="creditForm" class="payment-form">
+            <div class="form-group">
+                <label for="amountCredit">Valor</label>
+                <input type="text" id="amountCredit" placeholder="R$ 0,00" value="R$ 150,00">
+            </div>
+
+            <div class="form-group">
+                <label for="cardNumber">Número do Cartão</label>
+                <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                <div class="card-icons">
+                    <div class="card-icon">VISA</div>
+                    <div class="card-icon">MC</div>
+                    <div class="card-icon">ELO</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cardName">Nome no Cartão</label>
+                <input type="text" id="cardName" placeholder="Seu nome completo">
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="expiryDate">Validade</label>
+                    <input type="text" id="expiryDate" placeholder="MM/AA" maxlength="5">
+                </div>
+                <div class="form-group">
+                    <label for="cvv">CVV</label>
+                    <input type="text" id="cvv" placeholder="123" maxlength="3">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="installments">Parcelas</label>
+                <select id="installments">
+                    <option>1x R$ 150,00 sem juros</option>
+                    <option>2x R$ 75,00 sem juros</option>
+                    <option>3x R$ 50,00 sem juros</option>
+                    <option>4x R$ 37,50 sem juros</option>
+                    <option>5x R$ 30,00 sem juros</option>
+                </select>
+            </div>
+
+            <button class="btn" onclick="simulatePayment('credit')">💳 Pagar com Cartão</button>
+        </div>
+
+        <!-- Formulário Boleto -->
+        <div id="boletoForm" class="payment-form">
+            <div class="form-group">
+                <label for="amountBoleto">Valor do Boleto</label>
+                <input type="text" id="amountBoleto" placeholder="R$ 0,00" value="R$ 150,00">
+            </div>
+
+            <div class="boleto-info">
+                <h4>📄 Boleto Bancário</h4>
+                <p>O boleto será gerado e poderá ser pago em qualquer banco ou lotérica.</p>
+                <div class="boleto-code">
+                    34191.79001 01043.510047 91020.150008 5 85410000015000
+                </div>
+                <p><strong>Vencimento:</strong> 30/12/2024</p>
+            </div>
+
+            <button class="btn" onclick="simulatePayment('boleto')">🖨 Gerar Boleto</button>
+            <button class="btn btn-secondary" onclick="simulatePayment('boleto')">✅ Já paguei o Boleto</button>
+        </div>
+
+        <!-- Sucesso -->
+        <div class="success-message" id="successMessage">
+            <div>✅</div>
+            <h3>Pagamento Aprovado!</h3>
+            <p id="successText">Seu pagamento foi processado com sucesso.</p>
+            <p style="margin-top: 15px;"><strong>Obrigado por usar PayCute! 💝</strong></p>
+            <button class="btn" onclick="resetForm()" style="margin-top: 20px;">🏠 Voltar ao Início</button>
+        </div>
+
+        <div class="security">
+            <p>Pagamento 100% seguro e criptografado</p>
+            <div class="security-icons">
+                <span>🔒 SSL</span>
+                <span>🛡 Seguro</span>
+                <span>⭐ Confiável</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Alternar entre métodos
+        document.querySelectorAll('.method').forEach(method => {
+            method.addEventListener('click', function() {
+                document.querySelectorAll('.method').forEach(m => m.classList.remove('active'));
+                document.querySelectorAll('.payment-form').forEach(f => f.classList.remove('active'));
+                this.classList.add('active');
+                const methodType = this.getAttribute('data-method');
+                document.getElementById(methodType + 'Form').classList.add('active');
+            });
+        });
+
+        // Timer PIX
+        function startPixTimer() {
+            let time = 30 * 60;
+            const timerElement = document.getElementById('pixTimer');
+            const interval = setInterval(() => {
+                const minutes = Math.floor(time / 60);
+                const seconds = time % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                if (time <= 0) {
+                    clearInterval(interval);
+                    timerElement.textContent = "Expirado!";
+                    timerElement.style.color = "#dc3545";
+                }
+                time--;
+            }, 1000);
+        }
+
+        // Copiar código PIX
+        function copyPixCode() {
+            const pixCode = document.querySelector('.pix-code-text').textContent;
+            navigator.clipboard.writeText(pixCode).then(() => {
+                alert('Código PIX copiado!');
+            });
+        }
+
+        // Simular pagamento
+        function simulatePayment(method) {
+            const forms = document.querySelectorAll('.payment-form');
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Processando...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                forms.forEach(form => form.style.display = 'none');
+                document.getElementById('successMessage').style.display = 'block';
+                const successText = document.getElementById('successText');
+                const messages = {
+                    'pix': 'Pagamento PIX confirmado!',
+                    'credit': 'Pagamento no cartão aprovado!',
+                    'boleto': 'Boleto gerado com sucesso!'
+                };
+                successText.textContent = messages[method];
+            }, 2000);
+        }
+
+        // Resetar formulário
+        function resetForm() {
+            document.getElementById('successMessage').style.display = 'none';
+            document.querySelectorAll('.payment-form').forEach(form => form.style.display = '');
+            document.querySelectorAll('.method').forEach(m => m.classList.remove('active'));
+            document.getElementById('pixForm').classList.add('active');
+            document.querySelector('[data-method="pix"]').classList.add('active');
+        }
+
+        // Máscaras dos campos
+        document.getElementById('cardNumber').addEventListener('input', e => {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+            e.target.value = value.substring(0, 19);
+        });
+
+        document.getElementById('expiryDate').addEventListener('input', e => {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            e.target.value = value.substring(0, 5);
+        });
+
+        window.onload = startPixTimer;
+    </script>
+</body>
+</html>
